@@ -1,83 +1,39 @@
+import { Box, Stack, Tab, Tabs, Typography } from "@mui/material";
+import { Link, Outlet, useMatch } from "react-router";
 
-import {
-  Card,
-  CardContent,
-  Grid,
-  Stack,
-  Typography
-} from "@mui/material";
-import { FormProvider, useForm } from "react-hook-form";
-import { SelectController } from "../components/controllers/Select.controller";
-import { SwitchController } from "../components/controllers/Switch.controller";
-import { NumberField } from "../components/tirePressure/NumberField";
-import { Results } from "../components/tirePressure/Results";
-import { toOptions } from "../libs/utils";
-import {
-  casingLabels,
-  defaultTirePressureInput,
-  ridingSurfaceLabels,
-  wheelSetupLabels,
-  type TirePressureInput
-} from "../types/tirePressure";
+// Each tab is a child route, so every calculator has its own URL.
+// To add a tab: add an entry here and a matching child route in router.tsx.
+const disciplineTabs = [
+  { value: "mtb", label: "MTB" },
+  { value: "bmx", label: "BMX" },
+] as const;
 
-const casingOptions = toOptions(casingLabels);
-const wheelSetupOptions = toOptions(wheelSetupLabels);
-const surfaceOptions = toOptions(ridingSurfaceLabels);
+type Discipline = typeof disciplineTabs[number]["value"];
+
+const isDiscipline = (value: string | undefined): value is Discipline =>
+  disciplineTabs.some((tab) => tab.value === value);
 
 export const TirePressurePage = () => {
-  const methods = useForm<TirePressureInput>({
-    defaultValues: defaultTirePressureInput,
-    mode: "onChange",
-  });
-  const { control } = methods;
+  const match = useMatch("/tire-pressure/:discipline");
+  const discipline = match?.params.discipline;
+  // MUI Tabs wants `false` (no tab selected) rather than an unknown value.
+  const activeTab = isDiscipline(discipline) ? discipline : false;
 
   return (
-    <FormProvider {...methods}>
-      <Stack spacing={1} sx={{ my: 3 }}>
-        <Typography variant="h3" component="h1">Tire Pressure Calculator</Typography>
-        <Typography color="text.secondary" sx={{ maxWidth: 640 }}>
-          A starting point for mountain bike tire pressure, based on your weight, tires, and rims.
-          Results update as you type.
-        </Typography>
-      </Stack>
+    <Stack spacing={3} sx={{ my: 3 }}>
+      <Typography variant="h3" component="h1">Tire Pressure Calculator</Typography>
 
-      <Grid container spacing={3} sx={{ mb: 4 }}>
-        <Grid size={{ xs: 12, md: 5 }}>
-          <Card variant="outlined">
-            <CardContent>
-              <Stack spacing={2.5}>
-                <SectionLabel>Rider &amp; bike</SectionLabel>
-                <NumberField name="riderWeight" label="Rider weight" unit="lb" min={60} max={400}
-                  helperText="Include gear: pack, water, armor" />
-                <NumberField name="bikeWeight" label="Bike weight" unit="lb" min={15} max={80} />
+      <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
+        <Tabs value={activeTab} variant="scrollable" allowScrollButtonsMobile>
+          {disciplineTabs.map((tab) => (
+            <Tab key={tab.value} value={tab.value} label={tab.label} component={Link} to={tab.value} />
+          ))}
+        </Tabs>
+      </Box>
 
-                <SectionLabel>Tires &amp; wheels</SectionLabel>
-                <SelectController name="casing" control={control} label="Tire casing" options={casingOptions} />
-                <SelectController name="wheelSetup" control={control} label="Wheel size" options={wheelSetupOptions} />
-                <Stack direction="row" spacing={2}>
-                  <NumberField name="frontTireWidth" label="Front tire" unit="in" min={1.8} max={3.0} step={0.1} />
-                  <NumberField name="rearTireWidth" label="Rear tire" unit="in" min={1.8} max={3.0} step={0.1} />
-                </Stack>
-                <NumberField name="rimWidth" label="Inner rim width" unit="mm" min={19} max={45} />
-                <SwitchController name="tubeless" control={control} label="Tubeless" />
-
-                <SectionLabel>Conditions</SectionLabel>
-                <SelectController name="surface" control={control} label="Trail surface" options={surfaceOptions} />
-              </Stack>
-            </CardContent>
-          </Card>
-        </Grid>
-
-        <Grid size={{ xs: 12, md: 7 }}>
-          <Results />
-        </Grid>
-      </Grid>
-    </FormProvider>
+      <Box>
+        <Outlet />
+      </Box>
+    </Stack>
   );
 };
-
-const SectionLabel = ({ children }: { children: React.ReactNode }) => (
-  <Typography variant="overline" color="text.secondary" sx={{ lineHeight: 1 }}>
-    {children}
-  </Typography>
-);

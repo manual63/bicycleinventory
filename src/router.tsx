@@ -1,4 +1,6 @@
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, Navigate } from "react-router";
+import { BmxCalculator } from "./components/tirePressure/BmxCalculator";
+import { MtbCalculator } from "./components/tirePressure/MtbCalculator";
 import { WelcomePage } from "./pages/WelcomePage";
 import { BikesPage } from "./pages/BikesPage";
 import { PageNotFound } from "./pages/PageNotFound";
@@ -13,7 +15,16 @@ export const router = createBrowserRouter([
       { index: true, element: <WelcomePage /> },
       { path: "bikes", element: <BikesPage /> },
       { path: "bikes/:bikeId", element: <BikeDetailPage /> },
-      { path: "tire-pressure", element: <TirePressurePage /> },
+      {
+        path: "tire-pressure",
+        element: <TirePressurePage />,
+        children: [
+          // Old links to /tire-pressure land on MTB; `replace` keeps Back from bouncing here.
+          { index: true, element: <Navigate to="mtb" replace /> },
+          { path: "mtb", element: <MtbCalculator /> },
+          { path: "bmx", element: <BmxCalculator /> },
+        ],
+      },
       { path: "*", element: <PageNotFound /> },
     ],
   },
