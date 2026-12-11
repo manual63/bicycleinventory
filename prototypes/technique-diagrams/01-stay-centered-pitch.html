@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stay centered on the bike</title>
+<meta name="claude:search" content="An interactive mountain bike technique diagram. Drag a slider to pitch the bike nose-down or nose-up and watch a rider in the attack position stay centered over the bottom bracket while arms and legs flex. A passenger mode shows how a stiff rider's weight gets thrown forward or back. Side-view line drawing with live readouts for arm and leg extension and center of mass.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: trail coach at the bottom of a roll-in, plain and confident
+   IDEA: a coaching chalkboard sketch from a skills clinic, made live
+   PICTURE: big side view of rider + 29er on a slope that tilts with the slider
+   COLOUR and TYPE: clean ground, dirt brown terrain, orange frame, blue rider; Barlow Condensed + Inter
+   LAYOUT: title, drawing, slider and mode buttons, coaching line, readouts */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#121513);--ink:light-dark(#191c1a,#e9ece8);--mute:light-dark(#5d635f,#a3aaa5);--line:light-dark(#d9dbd4,#2c322e);--panel:light-dark(#ffffff,#1a1e1c);--dirt:light-dark(#b38d68,#5e4735);--dirtTop:light-dark(#7d5b3d,#a5805c);--frame:#f26a1b;--rider:light-dark(#2346a0,#7593f2);--pants:light-dark(#2c3038,#a3abba);--far:light-dark(#8e96a6,#4c5566);--tire:light-dark(#1c1e1e,#d4d8d3);--spoke:light-dark(#9aa09c,#5f6662);--warn:#e09a00;--bad:#d6372a;--ok:#1f9d6b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+h1{font:700 clamp(34px,6vw,52px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 10px;text-wrap:balance}
+.lede{margin:0 0 18px;max-width:62ch;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Stay centered on the bike</h1>
+<p class="lede">Pitch the bike down a roll-in or up over a log pile. In the attack position your hips stay over the bottom bracket, and your arms and legs let the bike rotate underneath you.</p>
+
+<style>
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.fig svg{display:block;width:100%;height:auto}
+</style>
+<div class="fig"><svg id="scene" viewBox="-40 -60 92 88" role="img" aria-label="Side view of a mountain biker in the attack position on a bike that pitches forward and back"></svg></div>
+
+<style>
+.ctl{margin-top:18px;display:grid;gap:14px}
+.sl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;font-size:14px;color:var(--mute)}
+.sl input{width:100%;height:44px;accent-color:var(--frame)}
+.big{font:700 34px/1 "Barlow Condensed",sans-serif;color:var(--ink);text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border:0;background:var(--panel);color:var(--ink);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.play{border:1px solid var(--line);border-radius:10px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--frame);outline-offset:2px}
+</style>
+<div class="ctl">
+  <div class="big" id="pv">0° level</div>
+  <div class="sl"><span>Nose down</span><input id="pitch" type="range" min="-25" max="25" step="0.5" value="0" aria-label="Bike pitch in degrees"><span>Nose up</span></div>
+  <div class="row">
+    <div class="seg" role="group" aria-label="Rider mode">
+      <button id="mCenter" aria-pressed="true">Centered rider</button>
+      <button id="mPass" aria-pressed="false">Passenger</button>
+    </div>
+    <button class="play" id="play">Play roll-through</button>
+    <button class="play" id="reset">Level</button>
+  </div>
+</div>
+
+<style>
+.coach{margin-top:18px;display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.dot{flex:none;width:12px;height:12px;border-radius:50%;margin-top:6px;background:var(--ok)}
+.coach p{margin:0}
+.stats{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.stat span{font:600 22px/1.25 "Barlow Condensed",sans-serif;white-space:nowrap}
+.stat small{display:block;font-size:13px;color:var(--mute)}
+.note{margin-top:16px;font-size:13px;color:var(--mute)}
+.key{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px;color:var(--mute)}
+.key i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+</style>
+<div class="coach"><span class="dot" id="cdot"></span><p id="coach">Centered: hips stay over the bottom bracket while arms and legs absorb the bike's rotation.</p></div>
+<div class="stats">
+  <div class="stat"><b>Arms</b><span id="sArm">–</span><small id="sArmT"></small></div>
+  <div class="stat"><b>Legs (front / rear)</b><span id="sLeg">–</span><small id="sLegT"></small></div>
+  <div class="stat"><b>Center of mass vs BB</b><span id="sCom">–</span><small id="sComT"></small></div>
+</div>
+<div class="key"><span><i style="background:var(--warn)"></i>Near the limit</span><span><i style="background:var(--bad)"></i>Locked out, no travel left</span><span><i style="background:var(--ink);height:2px"></i>Gravity line through the BB</span></div>
+<p class="note">Approximate geometry: 29er, 65° head angle, 470mm reach, 435mm chainstays, 170mm cranks, rider about 5'10". The bike pivots around the bottom bracket. In side view the arms look shorter than they are because elbows flare out.</p>
+</div>
+
+<script>
+{
+const D=Math.PI/180;
+const B={R:14.6,bbh:13.2,cs:17.3,reach:18.5,stack:24.8,hta:65,sta:74,st:17,off:1.73,ht:4.6,crank:6.7};
+const RD={thigh:17,shin:16,upper:12.5,fore:14,hip:{x:-9.5,y:29},torso:22,torsoAng:40,hipX:0.05,dropDn:0.18,riseUp:0.08,flatDn:0.85,rightUp:0.3};
+const ANK={x:-0.6,y:2.4};
+const add=(a,d,t)=>({x:a.x+d.x*t,y:a.y+d.y*t});
+const rot=(p,a)=>({x:p.x*Math.cos(a)-p.y*Math.sin(a),y:p.x*Math.sin(a)+p.y*Math.cos(a)});
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const ay=B.R-B.bbh;
+const h=B.hta*D,ax={x:Math.cos(h),y:-Math.sin(h)},pf={x:Math.sin(h),y:Math.cos(h)};
+const sd={x:-Math.cos(B.sta*D),y:Math.sin(B.sta*D)};
+const T={x:B.reach,y:B.stack};
+const L=(T.y+B.off*pf.y-ay)/Math.sin(h);
+const C=add(T,ax,L),F=add(C,pf,B.off);
+const Rr={x:-Math.sqrt(B.cs**2-ay**2),y:ay};
+const CO=0.75,Hb=add(T,ax,B.ht),crown=add(Hb,ax,0.8),stTopF=add(crown,pf,CO),slider=add(stTopF,ax,10),lowB=add(C,pf,CO);
+const steer=add(T,ax,-1.4),clampP={x:steer.x+1.5,y:steer.y+0.3},grip={x:clampP.x-0.2,y:clampP.y+1.0};
+const BB={x:0,y:0},stTop=add(BB,sd,B.st),post=add(stTop,sd,1.8);
+const ttRear=add(BB,sd,B.st-1.6),ttFront=add(T,ax,0.9),dtFront=add(Hb,ax,-0.9);
+const ssJ=add(BB,sd,B.st-2.8),shockA=add(BB,sd,6),shockB={x:ttRear.x+(ttFront.x-ttRear.x)*0.38,y:ttRear.y+(ttFront.y-ttRear.y)*0.38-0.8};
+
+function ik(P,Tg,a,b,ccw){
+  const d=dist(P,Tg);
+  const dd=Math.min(Math.max(d,Math.abs(a-b)+0.01),a+b-0.001);
+  const dir=Math.atan2(Tg.y-P.y,Tg.x-P.x);
+  const an=Math.acos(Math.min(1,Math.max(-1,(a*a+dd*dd-b*b)/(2*a*dd))));
+  const t=ccw?dir+an:dir-an;
+  const J={x:P.x+a*Math.cos(t),y:P.y+a*Math.sin(t)};
+  const E=d>a+b?{x:P.x+(a+b)*Math.cos(dir),y:P.y+(a+b)*Math.sin(dir)}:Tg;
+  return {J,E,pct:d/(a+b)};
+}
+
+function ik3(S,Gp,a,b){
+  const dz=8,fl=60*D;
+  const G3={x:Gp.x-S.x,y:Gp.y-S.y,z:dz};
+  const d=Math.hypot(G3.x,G3.y,G3.z),dd=Math.min(Math.max(d,Math.abs(a-b)+0.01),a+b-0.001);
+  const u={x:G3.x/d,y:G3.y/d,z:G3.z/d};
+  const al=(a*a-b*b+dd*dd)/(2*dd),hh=Math.sqrt(Math.max(0,a*a-al*al));
+  const l2=Math.hypot(G3.x,G3.y)||1;
+  let v={x:G3.y/l2*Math.cos(fl),y:-G3.x/l2*Math.cos(fl),z:Math.sin(fl)};
+  const dp=v.x*u.x+v.y*u.y+v.z*u.z;v={x:v.x-dp*u.x,y:v.y-dp*u.y,z:v.z-dp*u.z};
+  const vl=Math.hypot(v.x,v.y,v.z)||1;v={x:v.x/vl,y:v.y/vl,z:v.z/vl};
+  const J={x:S.x+u.x*al+v.x*hh,y:S.y+u.y*al+v.y*hh};
+  const E=d>a+b?{x:S.x+u.x*(a+b),y:S.y+u.y*(a+b)}:Gp;
+  return {J,E,pct:d/(a+b)};
+}
+const svg=document.getElementById('scene');
+const f=n=>n.toFixed(2);
+const ln=(a,b,w,c,ex='')=>`<line x1="${f(a.x)}" y1="${f(-a.y)}" x2="${f(b.x)}" y2="${f(-b.y)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${ex}/>`;
+const circ=(c,r,ex)=>`<circle cx="${f(c.x)}" cy="${f(-c.y)}" r="${r}" ${ex}/>`;
+const poly=(pts,ex)=>`<polygon points="${pts.map(p=>f(p.x)+','+f(-p.y)).join(' ')}" ${ex}/>`;
+
+function wheel(c){
+  let s=circ(c,B.R-1.1,'fill="none" stroke="var(--tire)" stroke-width="2.2"');
+  s+=circ(c,B.R-2.6,'fill="none" stroke="var(--spoke)" stroke-width="0.7"');
+  for(let i=0;i<16;i++){const a=i*Math.PI/8;s+=ln(c,{x:c.x+Math.cos(a)*(B.R-2.6),y:c.y+Math.sin(a)*(B.R-2.6)},0.12,'var(--spoke)');}
+  return s+circ(c,0.9,'fill="var(--spoke)"');
+}
+
+let pitch=0,mode='center',playing=false,raf=0,t0=0;
+const limbColor=(pct,base,hi,lo)=>pct>=0.995?'var(--bad)':pct>hi?'var(--warn)':pct<lo?'var(--warn)':base;
+
+function draw(){
+  const a=pitch*D,P=p=>rot(p,a);
+  const pose=pp=>{const dn=Math.min(pp,0),up=Math.max(pp,0);
+    const hp={x:RD.hip.x+RD.hipX*pp,y:RD.hip.y+RD.dropDn*dn+RD.riseUp*up};
+    const ta=(RD.torsoAng+RD.flatDn*dn+RD.rightUp*up)*D;
+    return [hp,{x:hp.x+RD.torso*Math.cos(ta),y:hp.y+RD.torso*Math.sin(ta)}];};
+  const [h0,s0]=pose(0),[h1,s1]=pose(pitch);
+  let hip=mode==='center'?h1:P(h0);
+  let sh=mode==='center'?s1:P(s0);
+  if(mode==='center'){const R2c=P(Rr),dh=dist(hip,R2c),minD=B.R+3.2;if(dh<minD){const u2={x:(hip.x-R2c.x)/dh,y:(hip.y-R2c.y)/dh},k2=minD-dh;hip=add(hip,u2,k2);sh=add(sh,u2,k2);}}
+  const Q=mode==='center'?(p=>({x:p.x,y:p.y})):P;
+  const pF=Q({x:B.crank,y:0}),pR=Q({x:-B.crank,y:0});
+  const aF=Q({x:B.crank+ANK.x,y:ANK.y}),aR=Q({x:-B.crank+ANK.x,y:ANK.y});
+  const g=P(grip);
+  const lf=ik(hip,aF,RD.thigh,RD.shin,true),lr=ik(hip,aR,RD.thigh,RD.shin,true),arm=ik3(sh,g,RD.upper,RD.fore);
+  const u={x:(sh.x-hip.x)/dist(sh,hip),y:(sh.y-hip.y)/dist(sh,hip)};
+  const neck=add(sh,u,2.6),head={x:neck.x+2.2,y:neck.y+3.4};
+
+  const segs=[[{x:(hip.x+sh.x)/2,y:(hip.y+sh.y)/2},.43],[head,.08],[{x:(sh.x+arm.J.x)/2,y:(sh.y+arm.J.y)/2},.05],[{x:(arm.J.x+g.x)/2,y:(arm.J.y+g.y)/2},.04],
+    [{x:(hip.x+lf.J.x)/2,y:(hip.y+lf.J.y)/2},.1],[{x:(hip.x+lr.J.x)/2,y:(hip.y+lr.J.y)/2},.1],[{x:(lf.J.x+aF.x)/2,y:(lf.J.y+aF.y)/2},.06],[{x:(lr.J.x+aR.x)/2,y:(lr.J.y+aR.y)/2},.06],[aF,.04],[aR,.04]];
+  let cx=0,cy=0;segs.forEach(([p,m])=>{cx+=p.x*m;cy+=p.y*m;});
+  const com={x:cx/1,y:cy/1};
+
+  let s='';
+  const gy=ay-B.R;
+  s+=poly([P({x:-120,y:gy}),P({x:140,y:gy}),P({x:140,y:gy-90}),P({x:-120,y:gy-90})],'fill="var(--dirt)"');
+  s+=ln(P({x:-120,y:gy}),P({x:140,y:gy}),0.7,'var(--dirtTop)');
+  s+=ln({x:0,y:-30},{x:0,y:54},0.25,'var(--ink)','stroke-dasharray="1.2 1.2" opacity="0.55"');
+
+  s+=ln(hip,lr.J,4.6,limbColor(lr.pct,'var(--far)',0.97,0.5))+ln(lr.J,lr.E,3.8,limbColor(lr.pct,'var(--far)',0.97,0.5));
+  const footR=[Q({x:-B.crank-1.6,y:0.9}),Q({x:-B.crank+3.2,y:0.9})];
+  s+=ln(footR[0],footR[1],1.8,'var(--far)');
+
+  const R2=P(Rr),F2=P(F);
+  s+=wheel(R2)+wheel(F2);
+  s+=circ(BB,1.9,'fill="none" stroke="var(--spoke)" stroke-width="0.5"');
+  const fr='var(--frame)';
+  s+=ln(BB,R2,1.1,fr)+ln(R2,P(ssJ),0.9,fr)+ln(BB,P(stTop),1.4,fr)+ln(P(ttRear),P(ttFront),1.5,fr)+ln(BB,P(dtFront),1.9,fr)+ln(P(T),P(Hb),2.5,fr);
+  s+=ln(P(Hb),P(crown),1.9,'var(--tire)')+ln(P(crown),P(stTopF),1.6,'var(--tire)')+ln(P(stTopF),P(slider),1.1,'var(--spoke)')+ln(P(slider),P(lowB),1.7,'var(--tire)')+ln(P(lowB),F2,1.3,'var(--tire)');
+  s+=ln(P(stTop),P(post),0.9,'var(--tire)');
+  s+=ln(P(add(post,{x:1,y:0.06},-5.2)),P(add(post,{x:1,y:0.06},4.6)),1.3,'var(--tire)');
+  s+=ln(P(T),P(steer),1.4,'var(--tire)')+ln(P(steer),P(clampP),1.2,'var(--tire)')+ln(P(clampP),g,0.7,'var(--tire)');
+  s+=ln(pR,pF,0.9,'var(--tire)')+circ(BB,1.1,'fill="var(--tire)"');
+  s+=ln(Q({x:B.crank-1.8,y:0}),Q({x:B.crank+1.8,y:0}),0.8,'var(--spoke)')+ln(Q({x:-B.crank-1.8,y:0}),Q({x:-B.crank+1.8,y:0}),0.8,'var(--spoke)');
+
+  const footF=[Q({x:B.crank-1.6,y:0.9}),Q({x:B.crank+3.2,y:0.9})];
+  s+=ln(hip,lf.J,5,limbColor(lf.pct,'var(--pants)',0.97,0.5))+ln(lf.J,lf.E,4.1,limbColor(lf.pct,'var(--pants)',0.97,0.5))+ln(footF[0],footF[1],2,'var(--pants)');
+  s+=ln(hip,sh,5.2,'var(--rider)');
+  s+=circ(head,3.9,'fill="var(--panel)" stroke="var(--rider)" stroke-width="1.4"');
+  s+=`<path d="M${f(head.x-4.6)} ${f(-(head.y+0.3))} A4.6 4.6 0 0 1 ${f(head.x+4.6)} ${f(-(head.y+0.3))} Z" fill="var(--pants)"/>`;
+  s+=ln({x:head.x+2.8,y:head.y+0.8},{x:head.x+6.2,y:head.y+0.1},0.9,'var(--pants)');
+  const ac=limbColor(arm.pct,'var(--rider)',0.94,0.25);
+  s+=ln(sh,arm.J,3.1,ac)+ln(arm.J,arm.E,2.6,ac)+circ(arm.E,1.3,'fill="var(--pants)"');
+  if(arm.pct>1)s+=ln(arm.E,g,0.4,'var(--bad)','stroke-dasharray="0.8 0.8"');
+
+  if(Math.abs(com.x)>0.6)s+=ln({x:0,y:com.y},com,0.35,'var(--bad)');
+  s+=circ(com,1.6,'fill="var(--bg)" stroke="var(--ink)" stroke-width="0.5"')+circ(com,0.7,'fill="var(--ink)"');
+  s+=`<text x="${f(com.x+2.2)}" y="${f(-com.y-1.4)}" font-size="2.6" fill="var(--ink)" font-family="Inter,sans-serif">CoM</text>`;
+  svg.innerHTML=s;
+
+  const pctTxt=p=>Math.round(Math.min(p,1)*100)+'%';
+  document.getElementById('pv').textContent=pitch===0?'0° level':Math.abs(pitch).toFixed(1)+'° '+(pitch<0?'nose down':'nose up');
+  const armState=arm.pct>=0.995?'Locked out, no reach left':arm.pct>0.94?'Near lockout':arm.pct<0.25?'Folded up, little room left':'Room to move both ways';
+  document.getElementById('sArm').textContent=pctTxt(arm.pct)+' extended';
+  document.getElementById('sArmT').textContent=armState;
+  document.getElementById('sLeg').textContent=pctTxt(lf.pct)+' / '+pctTxt(lr.pct);
+  const legState=lf.pct>=0.995||lr.pct>=0.995?'A leg is locked straight':lf.pct>0.96||lr.pct>0.96?'A leg is nearly straight':lr.pct<0.5?'Rear knee deeply bent':'Knees bent, ready to absorb';
+  document.getElementById('sLegT').textContent=legState;
+  const cx2=com.x;
+  document.getElementById('sCom').textContent=Math.abs(cx2)<1.5?'Over the BB':Math.abs(cx2).toFixed(1)+'" '+(cx2>0?'ahead':'behind');
+  document.getElementById('sComT').textContent=Math.abs(cx2)<2?'Balanced between the wheels':cx2>0?'Weight shifting toward the front wheel':'Weight shifting toward the rear wheel';
+
+  let msg,col='var(--ok)';
+  if(mode==='pass'){
+    if(Math.abs(cx2)<2){msg='Passenger: locked to the bike. On flat ground it looks fine, but your weight rotates with the bike. Try pitching it.';}
+    else if(cx2>0){msg=`Passenger: your center of mass has swung ${cx2.toFixed(1)}" ahead of the BB. This is how riders get pitched over the bars on steep roll-ins.`;col='var(--bad)';}
+    else{msg=`Passenger: your center of mass has swung ${Math.abs(cx2).toFixed(1)}" behind the BB. This is how you loop out or lose the front end on ledges and log piles.`;col='var(--bad)';}
+  }else if(arm.pct>=0.995){msg='Arms are maxed out. On anything this steep, drop your hips and slide back a little so you keep some reach in your arms.';col='var(--bad)';}
+  else if(arm.pct>0.94){msg='Arms nearly straight. You are almost out of reach, so there is little left to push the bike into the transition.';col='var(--warn)';}
+  else if(arm.pct<0.25){msg='Arms folded up as the front rises. Push the bars forward and let your legs extend to stay centered.';col='var(--warn)';}
+  else if(pitch<-2){msg='Nose down: arms extend and the rear knee bends while your hips stay over the BB. The bike rotates under you.';}
+  else if(pitch>2){msg='Nose up: arms bend and legs extend, letting the front come up without pulling you backward.';}
+  else{msg='Centered: hips stay over the bottom bracket while arms and legs absorb the bike’s rotation.';}
+  document.getElementById('coach').textContent=msg;
+  document.getElementById('cdot').style.background=col;
+}
+
+const inp=document.getElementById('pitch'),playBtn=document.getElementById('play');
+function stop(){playing=false;cancelAnimationFrame(raf);playBtn.textContent='Play roll-through';}
+inp.addEventListener('input',()=>{stop();pitch=+inp.value;draw();});
+function setMode(m){mode=m;document.getElementById('mCenter').setAttribute('aria-pressed',m==='center');document.getElementById('mPass').setAttribute('aria-pressed',m==='pass');draw();}
+document.getElementById('mCenter').addEventListener('click',()=>setMode('center'));
+document.getElementById('mPass').addEventListener('click',()=>setMode('pass'));
+document.getElementById('reset').addEventListener('click',()=>{stop();pitch=0;inp.value=0;draw();});
+function step(ts){if(!t0)t0=ts;const t=(ts-t0)/1000;pitch=Math.round(-20*Math.sin(t*1.1)*2)/2;inp.value=pitch;draw();if(playing)raf=requestAnimationFrame(step);}
+playBtn.addEventListener('click',()=>{if(playing){stop();return;}playing=true;t0=0;playBtn.textContent='Pause';raf=requestAnimationFrame(step);});
+draw();
+}
+</script>
+</body>
+</html>
