@@ -11,8 +11,8 @@ const PHASES: [string, string][] = [
     "Off the edge",
     "Stand up a little and pull on the bars as the front wheel leaves the deck. The front starts to drop toward the landing, but the pull keeps it gradual. Don’t pop the front up, and don’t let it dive.",
   ],
-  ["Push the bars forward", "Once the rear leaves the deck, push the bars forward and let your knees come up. The nose keeps dropping gently toward the landing."],
-  ["Angle for the landing", "Let the bike rotate so the nose pitches forward to match the landing slope."],
+  ["Push the bars forward", "Once the rear leaves the deck, push the bars forward and let the nose keep dropping toward the landing. Stay fairly tall: you need that room to absorb the impact."],
+  ["Angle for the landing", "Let the bike rotate so the nose pitches forward to match the landing slope. Don’t get low yet; save that travel for the landing."],
   ["Front wheel lands", "The front touches the landing first. Arms absorb while the rear comes down."],
   ["Rear wheel lands", "The rear touches down. Legs soak up the impact. Your butt gets close to the rear tire but never past it."],
   ["Ride away", "Roll out the bottom of the landing, then stand back up tall and active."],
@@ -56,16 +56,16 @@ export function createDropScene(): Scene {
       return { c: 1 - 0.55 * q, ex: -1 * q, ey: -1.5 * (1 - q), ea: 5 * q, ph: 2 };
     }
     if (S.st === "air") {
-      // Gradually lower and slightly back, no sudden tuck
+      // Push the bars forward but stay fairly tall in the air: save leg travel for the landing (no tuck)
       const f = S.t / TF;
       const g = smooth(f / 0.95);
-      return { c: lerp(0.45, 1, g), ex: lerp(-1, -1.3, g), ey: lerp(0, -6, g), ea: lerp(5, -17, g), ph: f < 0.4 ? 3 : 4 };
+      return { c: lerp(0.45, 0.6, g), ex: lerp(-1, 6, g), ey: lerp(0, 4, g), ea: lerp(5, -4, g), ph: f < 0.4 ? 3 : 4 };
     }
     if (S.st === "land") {
       const f = S.tau / TL;
-      return { c: 1, ex: lerp(-1.3, 0, smooth(f)), ey: lerp(-6, -4, smooth(f)), ea: lerp(-17, -6, smooth(f)), ph: f < 0.85 ? 5 : 6 };
+      return { c: lerp(0.6, 1, smooth(f)), ex: lerp(6, 0, smooth(f)), ey: lerp(4, -6, smooth(f)), ea: lerp(-4, -6, smooth(f)), ph: f < 0.85 ? 5 : 6 };
     }
-    return { c: 1 - smooth(S.u / 0.7), ex: 0, ey: lerp(-4, 0, smooth(S.u / 0.5)), ea: 0, ph: S.u < 0.12 ? 6 : 7 };
+    return { c: 1 - smooth(S.u / 0.7), ex: 0, ey: lerp(-6, 0, smooth(S.u / 0.5)), ea: lerp(-6, 0, smooth(S.u / 0.4)), ph: S.u < 0.12 ? 6 : 7 };
   };
 
   return createAirScene({
